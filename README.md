@@ -8,15 +8,19 @@
                *
    *          *
 ```
-*yhea, that's it*
+*yeah, that's it*
 
 ## Build & Install (you can use gcc instead)
 ```console
 git clone https://github.com/iamadvisory/snowflakes
 cd snowflakes
-make COMPILER=clang && sudo make install
+sudo make COMPILER=clang install
 ```
-## Useage
+*you can also install into user dir*
+```console
+make COMPILER=clang PREFIX="$HOME/.local" install
+```
+## Usage
 *'q' to exit*
 ```console
 snowflakes
