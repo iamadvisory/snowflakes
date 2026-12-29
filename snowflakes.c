@@ -6,6 +6,7 @@
  * Copyright (c) 2026 iamadvisory
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/poll.h>
@@ -53,24 +54,24 @@ void leave_alt_screen(void) {
     fflush(stdout);
 }
 
-void draw_snowflakes(long int input_chars, long int chance, long int input_time) {
+void draw_snowflakes(long long int input_chars, long long int chance, long long int input_time) {
     disable_canon_and_echo(STDIN_FILENO, &saved_term);
     enter_alt_screen();
 
-    long int chars = input_chars + 2;
+    long long int chars = input_chars + 2;
 
     char line[chars];
 
-    srand((unsigned int)time(NULL)); 
+    srand((unsigned long long int)time(NULL));
 
     for (;;) {
-        for (int i = 0; i < input_chars; i++) {
+        for (long long int i = 0; i < input_chars; i++) {
             line[i] = ((rand() % 100) < chance) ? '*' : ' ';
         }
         line[input_chars] = '\n';
         line[input_chars + 1] = '\0';
 
-        int rc = poll(&pfd, 1, input_time);
+        long long int rc = poll(&pfd, 1, input_time);
         if (rc > 0 && (pfd.revents & POLLIN)) {
             char ch;
             if (read(STDIN_FILENO, &ch, 1) == 1 && ch == 'q') {
@@ -87,26 +88,31 @@ void draw_snowflakes(long int input_chars, long int chance, long int input_time)
 
 int main(void)
 {
-    long int chars = 0;
-    long int chance = 0;
-    long int time = 0;
+    long long int chars = 0;
+    long long int chance = 0;
+    long long int time = 0;
 
     printf("Enter the amount of chars: ");
-    scanf("%ld", &chars);
+    if (scanf("%lld", &chars) != 1) {
+        return 1;
+    }
     printf("\n");
 
     printf("Enter the chance: ");
-    scanf("%ld", &chance);
+    if (scanf("%lld", &chance) != 1) {
+        return 1;
+    }
     printf("\n");
 
     printf("Enter the time (1000 is recomended): ");
-    scanf("%ld", &time);
+    if (scanf("%lld", &time) != 1) {
+        return 1;
+    }
     printf("\n");
 
     if (chars > 0 && chance > 0 && time > 0) {
         draw_snowflakes(chars, chance, time);
     } else {
-        printf("Chars, chance, and time can't be 0 or less\n");
         return 1;
     }
 
