@@ -53,7 +53,7 @@ void leave_alt_screen(void) {
     fflush(stdout);
 }
 
-void draw_snowflakes(long int input_chars, long int chance) {
+void draw_snowflakes(long int input_chars, long int chance, long int input_time) {
     disable_canon_and_echo(STDIN_FILENO, &saved_term);
     enter_alt_screen();
 
@@ -70,7 +70,7 @@ void draw_snowflakes(long int input_chars, long int chance) {
         line[input_chars] = '\n';
         line[input_chars + 1] = '\0';
 
-        int rc = poll(&pfd, 1, 1000);
+        int rc = poll(&pfd, 1, input_time);
         if (rc > 0 && (pfd.revents & POLLIN)) {
             char ch;
             if (read(STDIN_FILENO, &ch, 1) == 1 && ch == 'q') {
@@ -89,6 +89,7 @@ int main(void)
 {
     long int chars = 0;
     long int chance = 0;
+    long int time = 0;
 
     printf("Enter the amount of chars: ");
     scanf("%ld", &chars);
@@ -98,10 +99,14 @@ int main(void)
     scanf("%ld", &chance);
     printf("\n");
 
-    if (chars > 0 && chance > 0) {
-        draw_snowflakes(chars, chance);
+    printf("Enter the time (1000 is recomended): ");
+    scanf("%ld", &time);
+    printf("\n");
+
+    if (chars > 0 && chance > 0 && time > 0) {
+        draw_snowflakes(chars, chance, time);
     } else {
-        printf("Chars and chance can't be 0 or less\n");
+        printf("Chars, chance, and time can't be 0 or less\n");
         return 1;
     }
 
