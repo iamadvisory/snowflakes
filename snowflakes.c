@@ -1,7 +1,7 @@
 /*
  * snowflakes.c
  *
- * MIT License
+ * BSD 3-Clause LICENSE
  *
  * Copyright (c) 2026 iamadvisory
  */
@@ -53,23 +53,22 @@ void leave_alt_screen(void) {
     fflush(stdout);
 }
 
-int main(void)
-{
+void draw_snowflakes(long int input_chars, long int chance) {
     disable_canon_and_echo(STDIN_FILENO, &saved_term);
     enter_alt_screen();
 
-    char line[18];
+    long int chars = input_chars + 2;
 
-    srand((unsigned int)time(NULL));
+    char line[chars];
 
-    int chance = 20; 
+    srand((unsigned int)time(NULL)); 
 
     for (;;) {
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < input_chars; i++) {
             line[i] = ((rand() % 100) < chance) ? '*' : ' ';
         }
-        line[16] = '\n';
-        line[17] = '\0';
+        line[input_chars] = '\n';
+        line[input_chars + 1] = '\0';
 
         int rc = poll(&pfd, 1, 1000);
         if (rc > 0 && (pfd.revents & POLLIN)) {
@@ -84,5 +83,27 @@ int main(void)
 
     enable_canon_and_echo(STDIN_FILENO, &saved_term);
     leave_alt_screen();
+}
+
+int main(void)
+{
+    long int chars = 0;
+    long int chance = 0;
+
+    printf("Enter the amount of chars: ");
+    scanf("%ld", &chars);
+    printf("\n");
+
+    printf("Enter the chance: ");
+    scanf("%ld", &chance);
+    printf("\n");
+
+    if (chars > 0 && chance > 0) {
+        draw_snowflakes(chars, chance);
+    } else {
+        printf("Chars and chance can't be 0 or less\n");
+        return 1;
+    }
+
     return 0;
 }
